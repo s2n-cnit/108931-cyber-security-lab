@@ -1,2 +1,4 @@
-*:Zone.Identifier
-__pycache__/
+**/*:Zone.Identifier
+**/.DS_Store
+**/.venv/
+**/__pycache__/
