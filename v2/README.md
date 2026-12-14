@@ -1,21 +1,19 @@
 # Cyber Security 108931 (v2)
 
-- Lesson 1A: Firewall and segmentation with macOS pf on loopback.
+- Lesson 1A: Firewall and segmentation with pf on loopback.
 - Lesson 1B: Verify a software release - checksums and digital signatures.
 - Lesson 2A: Intrusion detection with Suricata on offline PCAPs.
-- Lesson 2B: Decide whether a Mac should trust an HTTPS server (TLS/PKI).
+- Lesson 2B: Decide whether an host should trust an HTTPS server (TLS/PKI).
 
 ## Classroom setup (both lessons)
 
-Project the teacher Mac, use Terminal. Pairs predict each result before it
+Use Terminal. Pairs predict each result before it
 runs; one pair explains; a rotating recorder writes observed results on the
 board. Student devices optional. Sessions run offline after setup.
 
 Before class check: `openssl version`, `shasum --version`, `curl --version`,
 `python3 -c 'import ssl; print(ssl.OPENSSL_VERSION)'`, `suricata --version`
 (`brew install suricata jq` beforehand), `sudo pfctl -s info`.
-Rehearse on the actual classroom Mac and save outputs as fallback.
-
 ---
 
 # Lesson 1 (120 min)
@@ -94,7 +92,7 @@ Optional if time: student proposes opening ext -> app, class predicts, apply,
 test, revert. Cleanup in front of class:
 `sudo pfctl -a lab1 -F all`, `sudo pfctl -X <token>` if pf was off before,
 Ctrl-C listeners, re-check baseline.
-Pitfall: rehearse loopback/state behaviour; MDM-managed Macs may control pf.
+Pitfall: rehearse loopback/state behaviour; MDM-managed may control pf.
 
 ## Lesson 2B - Verify a software release (50 min)
 
@@ -200,7 +198,7 @@ Compare TP/TN/FP/FN, precision, recall, F1. Teach: tune on calibration only
 hides the URI from a passive sensor (bridge to Part B), sensor placement.
 Fallback without Suricata: tshark/Wireshark filters + manual flow counting.
 
-## Lesson 2B - Should the Mac trust this HTTPS server? (50 min)
+## Lesson 2B - Should a host trust this HTTPS server? (50 min)
 
 Teacher runs HTTPS on 127.0.0.1:8443, certificate SAN `DNS:localhost`,
 issued by a classroom CA trusted only via curl `--cacert`. No Keychain changes.
