@@ -1,0 +1,10 @@
+ext   = "127.0.0.2"
+web   = "127.0.0.3"
+app   = "127.0.0.4"
+admin = "127.0.0.5"
+
+pass  quick on lo0 proto tcp from $ext   to $web port 8443 keep state
+pass  quick on lo0 proto tcp from $web   to $app port 8080 keep state
+pass  quick on lo0 proto tcp from $admin to { $web $app } port 2222 keep state
+
+block drop quick on lo0 proto tcp from { $ext $web $app $admin } to { $web $app }
