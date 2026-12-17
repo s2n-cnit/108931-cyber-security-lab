@@ -1,0 +1,1 @@
+alert http any any -> 10.0.20.10 any (msg:"lab4 synthetic marker tuned"; flow:established,to_server; http.uri; content:"/lab4-test-marker"; startswith; endswith; sid:1000001; rev:2;)

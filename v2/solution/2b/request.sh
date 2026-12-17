@@ -10,11 +10,9 @@ eval $PAUSE_CMD
 
 # 2 supply lab CA -> 108931 HTTPS lab, HTTP 200
 curl -q -fsS --noproxy '*' --max-time 5 --cacert ca.crt \
-  --resolve localhost:8443:127.0.0.1 -w '\nHTTP %{http_code}\n' \
-  https://localhost:8443/
+  --resolve localhost:8443:127.0.0.1 -w '\nHTTP %{http_code}\n' https://localhost:8443/
 
 eval $PAUSE_CMD
 
 # 3 same CA, IP host -> hostname/IP verification error (no IP SAN)
-curl -q -fsS --noproxy '*' --max-time 5 --cacert ca.crt \
-  https://127.0.0.1:8443/
+curl -q -fsS --noproxy '*' --max-time 5 --cacert ca.crt https://127.0.0.1:8443/

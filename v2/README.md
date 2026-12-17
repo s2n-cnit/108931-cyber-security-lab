@@ -5,16 +5,17 @@
 
 These two lessons introduce four fundamental cybersecurity concepts through practical, controlled experiments.
 
-| Module | Topic | Main question |
-|---|---|---|
-| Lesson 1A | Firewalls and network segmentation | Who is allowed to communicate with whom? |
-| Lesson 1B | Checksums and digital signatures | How can we verify that software is authentic and unchanged? |
-| Lesson 2A | Intrusion Detection Systems (IDS) | How can we detect suspicious network activity? |
-| Lesson 2B | HTTPS, TLS, and PKI | How can a client decide whether to trust a server? |
+| Module    | Topic                              | Main question                                               |
+| --------- | ---------------------------------- | ----------------------------------------------------------- |
+| Lesson 1A | Firewalls and network segmentation | Who is allowed to communicate with whom?                    |
+| Lesson 1B | Checksums and digital signatures   | How can we verify that software is authentic and unchanged? |
+| Lesson 2A | Intrusion Detection Systems (IDS)  | How can we detect suspicious network activity?              |
+| Lesson 2B | HTTPS, TLS, and PKI                | How can a client decide whether to trust a server?          |
 
 Each lesson lasts **120 minutes**, including a 10-minute break.
 
-All experiments use local services, simulated network environments, or previously captured traffic. Once the classroom environment and required datasets have been prepared, the lessons can be conducted offline.
+All experiments use local services, simulated network environments, or previously captured traffic.
+Once the classroom environment and required datasets have been prepared, the lessons can be conducted offline.
 
 ---
 
@@ -38,7 +39,7 @@ The emphasis is on understanding *why* something happens, rather than simply exe
 
 ## Required software
 
-The laboratory environment is based on macOS and uses the following tools:
+The laboratory environment is based on macOS (and Linux) and uses the following tools:
 
 - **Terminal:** Runs commands and scripts.
 - **OpenSSL:** Creates keys, certificates, and digital signatures.
@@ -61,7 +62,8 @@ suricata --version
 sudo pfctl -s info
 ```
 
-Some macOS versions of `shasum` do not support `--version`. In this case, simply verify that `shasum -a 256` works on a test file.
+Some versions of `shasum` do not support `--version`.
+In this case, simply verify that `shasum -a 256` works on a test file.
 
 If Suricata and jq are missing, install them using Homebrew:
 
@@ -69,7 +71,9 @@ If Suricata and jq are missing, install them using Homebrew:
 brew install suricata jq
 ```
 
-**Instructor note:** Test the demonstrations on the actual classroom computers before the lesson. In particular, macOS pf configurations can differ, and loading rules into an anchor does not automatically guarantee that the anchor is evaluated. The active ruleset must reference it, and loopback filtering must not be bypassed.
+**Instructor note:** Test the demonstrations on the actual classroom computers before the lesson.
+In particular, pf configurations can differ, and loading rules into an anchor does not automatically guarantee that the anchor is evaluated.
+The active ruleset must reference it, and loopback filtering must not be bypassed.
 
 ---
 
@@ -92,13 +96,13 @@ By the end of Lesson 1, students should be able to:
 
 ## Lesson schedule
 
-| Time | Activity |
-|---|---|
-| 0–5 min | Introduction: network access and data authenticity |
-| 5–55 min | Part A — Firewalls and segmentation with pf |
-| 55–65 min | Break |
-| 65–115 min | Part B — Checksums and digital signatures |
-| 115–120 min | Exit ticket and conclusions |
+| Time        | Activity                                           |
+| ----------- | -------------------------------------------------- |
+| 0–5 min     | Introduction: network access and data authenticity |
+| 5–55 min    | Part A — Firewalls and segmentation with pf        |
+| 55–65 min   | Break                                              |
+| 65–115 min  | Part B — Checksums and digital signatures          |
+| 115–120 min | Exit ticket and conclusions                        |
 
 ## Lesson 1A — Firewall and Network Segmentation with pf
 
@@ -128,24 +132,25 @@ We will simulate four network zones on a single computer using different loopbac
 
 The loopback interface (`lo0`) allows a computer to communicate with itself without sending traffic to an external network.
 
-| Zone | IP address | Purpose |
-|---|---|---|
-| External (EXT) | `127.0.0.2` | Simulates an external client |
-| DMZ / Web | `127.0.0.3` | Simulates a public web server |
-| Internal / App | `127.0.0.4` | Simulates an internal application server |
-| Management / Admin | `127.0.0.5` | Simulates an administrator |
+| Zone               | IP address  | Purpose                                  |
+| ------------------ | ----------- | ---------------------------------------- |
+| External (EXT)     | `127.0.0.2` | Simulates an external client             |
+| DMZ / Web          | `127.0.0.3` | Simulates a public web server            |
+| Internal / App     | `127.0.0.4` | Simulates an internal application server |
+| Management / Admin | `127.0.0.5` | Simulates an administrator               |
 
 The web and application servers will provide simple TCP services.
 
 We will use the following ports:
 
-| Port | Service | Meaning |
-|---|---|---|
-| 8443 | Web | Simulated web service |
-| 8080 | App | Internal application service |
-| 2222 | Admin | Simulated administrative service |
+| Port | Service | Meaning                          |
+| ---- | ------- | -------------------------------- |
+| 8443 | Web     | Simulated web service            |
+| 8080 | App     | Internal application service     |
+| 2222 | Admin   | Simulated administrative service |
 
-Port 2222 represents an administrative connection, similar to SSH, but **the exercise does not run a real SSH server**. All listeners are simple Python TCP services, including the service on port 8443, which uses plaintext HTTP.
+Port 2222 represents an administrative connection, similar to SSH, but **the exercise does not run a real SSH server**.
+All listeners are simple Python TCP services, including the service on port 8443, which uses plaintext HTTP.
 
 ### 3. Define the security policy
 
@@ -165,13 +170,13 @@ For this laboratory, default deny applies to the specific simulated inter-zone T
 
 ### 4. Activity schedule
 
-| Time | Activity |
-|---|---|
-| 5–15 min | Explain zones, default deny, and stateful filtering |
-| 15–25 min | Start simulated services and test connectivity |
-| 25–40 min | Create and load firewall rules |
+| Time      | Activity                                                           |
+| --------- | ------------------------------------------------------------------ |
+| 5–15 min  | Explain zones, default deny, and stateful filtering                |
+| 15–25 min | Start simulated services and test connectivity                     |
+| 25–40 min | Create and load firewall rules                                     |
 | 40–52 min | Verify allowed/denied connections and inspect firewall information |
-| 52–55 min | Cleanup and limitations |
+| 52–55 min | Cleanup and limitations                                            |
 
 ### 5. Step 1 — Configure loopback addresses
 
@@ -287,9 +292,9 @@ Before applying the firewall policy, we need to understand the initial behavior.
 Run:
 
 ```bash
-curl --noproxy '*' --interface 127.0.0.2 \
-  http://127.0.0.3:8443
+curl --noproxy '*' --interface 127.0.0.2 http://127.0.0.3:8443
 ```
+where `--noproxy '*'` disables proxy usage and `--interface` specifies the source address.
 
 This command simulates an external client connecting to the web server.
 
@@ -311,7 +316,8 @@ The commands use two different tools.
 
 **curl** makes an HTTP request. The `--interface` option chooses the source address.
 
-**nc** (Netcat) tests whether a TCP connection can be established. The `-s` option selects the source address, `-z` checks connectivity without exchanging application data, and `-w 2` sets a timeout.
+**nc** (Netcat) tests whether a TCP connection can be established.
+The `-s` option selects the source address, `-z` checks connectivity without exchanging application data, and `-w 2` sets a timeout.
 
 The value printed by `echo $?` is the exit status of the previous command:
 
@@ -424,8 +430,7 @@ We will now test whether the policy behaves as intended.
 For HTTP requests, use:
 
 ```bash
-curl --noproxy '*' --interface SRC \
-  http://DST:PORT
+curl --noproxy '*' --interface SRC http://DST:PORT
 ```
 
 For TCP connection tests, use:
@@ -438,16 +443,16 @@ Replace `SRC`, `DST`, and `PORT` with the appropriate addresses and port numbers
 
 #### Expected results
 
-| Source | Destination | Port | Expected result |
-|---|---|---|---|
-| External | Web | 8443 | ALLOW |
-| External | Web | 2222 | DENY |
-| External | App | 8080 | DENY |
-| Web | App | 8080 | ALLOW |
-| Web | App | 2222 | DENY |
-| Admin | Web | 2222 | ALLOW |
-| Admin | App | 2222 | ALLOW |
-| App | Web | 8443 | DENY |
+| Source   | Destination | Port | Expected result |
+| -------- | ----------- | ---- | --------------- |
+| External | Web         | 8443 | ALLOW           |
+| External | Web         | 2222 | DENY            |
+| External | App         | 8080 | DENY            |
+| Web      | App         | 8080 | ALLOW           |
+| Web      | App         | 2222 | DENY            |
+| Admin    | Web         | 2222 | ALLOW           |
+| Admin    | App         | 2222 | ALLOW           |
+| App      | Web         | 8443 | DENY            |
 
 **Student activity:** For each row, predict whether the connection will succeed. Then run the appropriate command and record the result.
 
@@ -575,11 +580,11 @@ Students will learn to:
 
 The class will simulate three roles:
 
-| Role | Responsibility |
-|---|---|
+| Role      | Responsibility                       |
+| --------- | ------------------------------------ |
 | Publisher | Creates and signs a software release |
-| Mirror | Distributes the release file |
-| Verifier | Downloads and verifies the release |
+| Mirror    | Distributes the release file         |
+| Verifier  | Downloads and verifies the release   |
 
 A mirror is a server that distributes copies of software or other files.
 
@@ -591,13 +596,13 @@ This keeps the experiment safe and makes changes easy to understand.
 
 ### 4. Activity schedule
 
-| Time | Activity |
-|---|---|
-| 65–72 min | Explain publisher, mirror, verifier, and trust |
-| 72–85 min | Create checksums and modify a file |
-| 85–95 min | Compare publisher and mirror checksums |
-| 95–105 min | Create a digital signature |
-| 105–115 min | Verify three different cases |
+| Time        | Activity                                       |
+| ----------- | ---------------------------------------------- |
+| 65–72 min   | Explain publisher, mirror, verifier, and trust |
+| 72–85 min   | Create checksums and modify a file             |
+| 85–95 min   | Compare publisher and mirror checksums         |
+| 95–105 min  | Create a digital signature                     |
+| 105–115 min | Verify three different cases                   |
 
 ### 5. Step 1 — Create a software release
 
@@ -766,10 +771,10 @@ openssl rsa -in publisher.key \
 
 We now have:
 
-| File | Meaning |
-|---|---|
+| File            | Meaning                 |
+| --------------- | ----------------------- |
 | `publisher.key` | Publisher's private key |
-| `publisher.pub` | Publisher's public key |
+| `publisher.pub` | Publisher's public key  |
 
 The private key is used to sign files.
 
@@ -847,11 +852,11 @@ This demonstrates that the signature verification applies to the file's contents
 
 ### 12. Expected results summary
 
-| Case | File | Expected result | Explanation |
-|---|---|---|---|
-| 1 | Original release | SUCCESS | Content matches the signature |
-| 2 | Modified release | FAILURE | Content has changed |
-| 3 | Restored copy | SUCCESS | Content is identical to the signed release |
+| Case | File             | Expected result | Explanation                                |
+| ---- | ---------------- | --------------- | ------------------------------------------ |
+| 1    | Original release | SUCCESS         | Content matches the signature              |
+| 2    | Modified release | FAILURE         | Content has changed                        |
+| 3    | Restored copy    | SUCCESS         | Content is identical to the signed release |
 
 ### 13. Discussion
 
@@ -872,11 +877,11 @@ It does **not** guarantee that the software itself is safe or free of vulnerabil
 
 The two exercises address different security problems.
 
-| Firewall | Digital signature |
-|---|---|
-| Controls network reachability | Verifies the authenticity and integrity of signed content |
-| Restricts communications between systems | Helps detect unauthorized file modifications |
-| Uses network security policies | Uses cryptographic mechanisms |
+| Firewall                                 | Digital signature                                         |
+| ---------------------------------------- | --------------------------------------------------------- |
+| Controls network reachability            | Verifies the authenticity and integrity of signed content |
+| Restricts communications between systems | Helps detect unauthorized file modifications              |
+| Uses network security policies           | Uses cryptographic mechanisms                             |
 
 **Final concept:** Firewalls and digital signatures provide different, complementary protections. Neither replaces the other.
 
@@ -901,13 +906,13 @@ By the end of Lesson 2, students should be able to:
 
 ## Lesson schedule
 
-| Time | Activity |
-|---|---|
-| 0–5 min | Introduction: detecting attacks and establishing trust |
-| 5–55 min | Part A — IDS with Suricata |
-| 55–65 min | Break |
-| 65–115 min | Part B — HTTPS and TLS trust |
-| 115–120 min | Exit ticket and conclusions |
+| Time        | Activity                                               |
+| ----------- | ------------------------------------------------------ |
+| 0–5 min     | Introduction: detecting attacks and establishing trust |
+| 5–55 min    | Part A — IDS with Suricata                             |
+| 55–65 min   | Break                                                  |
+| 65–115 min  | Part B — HTTPS and TLS trust                           |
+| 115–120 min | Exit ticket and conclusions                            |
 
 ---
 
@@ -929,11 +934,11 @@ An IDS generates alerts when suspicious traffic is detected.
 
 An Intrusion Prevention System (IPS) can additionally take action to block traffic.
 
-| IDS | IPS |
-|---|---|
-| Monitors network traffic | Monitors and can block traffic |
-| Generates alerts | Generates alerts and may prevent activity |
-| Often operates passively | Can operate inline |
+| IDS                      | IPS                                       |
+| ------------------------ | ----------------------------------------- |
+| Monitors network traffic | Monitors and can block traffic            |
+| Generates alerts         | Generates alerts and may prevent activity |
+| Often operates passively | Can operate inline                        |
 
 In this exercise, we will use **Suricata as an offline IDS**.
 
@@ -956,25 +961,26 @@ Students will learn how to:
 
 The exercise uses datasets and utilities already available in the course repository.
 
-| File or directory | Purpose |
-|---|---|
-| `datasets/pcap/ids-calibration.pcap` | Calibration traffic |
-| `datasets/pcap/ids-test.pcap` | Independent test traffic |
-| `datasets/labels/` | Reference traffic labels |
-| `tools/ids_metrics.py` | Calculates detection metrics |
-| `labs/lab04-intrusion-detection/` | Contains Suricata rules |
+| File or directory                    | Purpose                      |
+| ------------------------------------ | ---------------------------- |
+| `datasets/pcap/ids-calibration.pcap` | Calibration traffic          |
+| `datasets/pcap/ids-test.pcap`        | Independent test traffic     |
+| `datasets/labels/`                   | Reference traffic labels     |
+| `tools/ids_metrics.py`               | Calculates detection metrics |
+| `labs/lab04-intrusion-detection/`    | Contains Suricata rules      |
 
-The commands below assume the repository has `v1` and `v2` as sibling directories and that Terminal is opened in `v2`. The datasets and scripts are referenced using `../v1/`.
+The commands below assume the repository has `v1` and `v2` as sibling directories and that Terminal is opened in `v2`.
+The datasets and scripts are referenced using `../v1/`.
 
 ### 4. Activity schedule
 
-| Time | Activity |
-|---|---|
-| 5–13 min | IDS vs IPS, signatures, and false positives |
-| 13–28 min | Run the baseline detection rule |
-| 28–40 min | Inspect false positives and tune the rule |
-| 40–52 min | Evaluate using the held-out test dataset |
-| 52–55 min | Discuss results and limitations |
+| Time      | Activity                                    |
+| --------- | ------------------------------------------- |
+| 5–13 min  | IDS vs IPS, signatures, and false positives |
+| 13–28 min | Run the baseline detection rule             |
+| 28–40 min | Inspect false positives and tune the rule   |
+| 40–52 min | Evaluate using the held-out test dataset    |
+| 52–55 min | Discuss results and limitations             |
 
 ### 5. Step 1 — Prepare Suricata
 
@@ -1001,13 +1007,11 @@ mkdir -p ../v1/work/cal-base
 Before analyzing packets, verify that the rule and Suricata configuration are valid:
 
 ```bash
-suricata -T -c "$CFG" \
-  -S ../v1/labs/lab04-intrusion-detection/baseline.rules
+suricata -T -c "$CFG" -S ../v1/labs/lab04-intrusion-detection/baseline.rules
 ```
 
-The `-T` option checks the configuration and reports errors.
-
-The `-S` option specifies the rule file.
+`-T` option checks the configuration and reports errors.
+`-S` option specifies the rule file.
 
 ### 7. Step 3 — Run Suricata on the calibration dataset
 
@@ -1027,9 +1031,8 @@ This command:
 3. Reads the calibration PCAP file.
 4. Writes the results to the output directory.
 
-The `-r` option selects the PCAP file.
-
-The `-l` option selects the output directory.
+`-r` option selects the PCAP file.
+`-l` option selects the output directory.
 
 Suricata writes structured events to a JSON log, typically named `eve.json`.
 
@@ -1045,13 +1048,13 @@ jq 'select(.event_type=="alert") |
 
 This extracts the relevant fields from the JSON output.
 
-| Field | Meaning |
-|---|---|
-| `timestamp` | When the event occurred |
-| `src_ip` | Source IP address |
-| `src_port` | Source port |
-| `dest_ip` | Destination IP address |
-| `alert` | Information about the triggered detection rule |
+| Field       | Meaning                                        |
+| ----------- | ---------------------------------------------- |
+| `timestamp` | When the event occurred                        |
+| `src_ip`    | Source IP address                              |
+| `src_port`  | Source port                                    |
+| `dest_ip`   | Destination IP address                         |
+| `alert`     | Information about the triggered detection rule |
 
 **Student task:** Identify the source, destination, and rule responsible for one alert.
 
@@ -1062,10 +1065,10 @@ Open the calibration PCAP in Wireshark.
 Use this display filter:
 
 ```text
-http.request.uri contains "lab2-test-marker"
+http.request.uri contains "lab4-test-marker"
 ```
 
-The filter identifies HTTP requests whose URI contains the marker `lab2-test-marker`.
+The filter identifies HTTP requests whose URI contains the marker `lab4-test-marker`.
 
 Choose one Suricata alert and inspect the corresponding network flow in Wireshark.
 
@@ -1089,7 +1092,7 @@ We want the new rule to detect only requests containing the exact synthetic mark
 Use the following tuned rule:
 
 ```text
-alert http any any -> 10.0.20.10 any (msg:"lab2 synthetic marker tuned"; flow:established,to_server; http.uri; content:"/lab2-test-marker"; startswith; endswith; sid:1000001; rev:2;)
+alert http any any -> 10.0.20.10 any (msg:"lab4 synthetic marker tuned"; flow:established,to_server; http.uri; content:"/lab4-test-marker"; startswith; endswith; sid:1000001; rev:2;)
 ```
 
 Save it as `tuned.rules` in:
@@ -1100,18 +1103,18 @@ Save it as `tuned.rules` in:
 
 #### Understanding the important fields
 
-| Element | Meaning |
-|---|---|
-| `alert http` | Generate an alert for matching HTTP traffic |
-| `any any` | Accept any source address and port |
-| `10.0.20.10 any` | Match traffic directed to the selected destination |
-| `flow:established,to_server` | Require an established connection directed toward the server |
-| `http.uri` | Inspect the HTTP request URI |
-| `content:"/lab2-test-marker"` | Search for the marker |
-| `startswith` | Require the match at the beginning of the inspected URI |
-| `endswith` | Require the match at the end |
-| `sid:1000001` | Signature identifier |
-| `rev:2` | Updated rule revision |
+| Element                       | Meaning                                                      |
+| ----------------------------- | ------------------------------------------------------------ |
+| `alert http`                  | Generate an alert for matching HTTP traffic                  |
+| `any any`                     | Accept any source address and port                           |
+| `10.0.20.10 any`              | Match traffic directed to the selected destination           |
+| `flow:established,to_server`  | Require an established connection directed toward the server |
+| `http.uri`                    | Inspect the HTTP request URI                                 |
+| `content:"/lab2-test-marker"` | Search for the marker                                        |
+| `startswith`                  | Require the match at the beginning of the inspected URI      |
+| `endswith`                    | Require the match at the end                                 |
+| `sid:1000001`                 | Signature identifier                                         |
+| `rev:2`                       | Updated rule revision                                        |
 
 The combination of `startswith` and `endswith` makes the URI match more restrictive.
 
@@ -1187,12 +1190,12 @@ It then calculates detection performance using the reference labels.
 
 Detection performance can be described using four outcomes.
 
-| Metric | Meaning |
-|---|---|
-| True Positive (TP) | A relevant event was correctly detected |
-| True Negative (TN) | A benign event was correctly ignored |
+| Metric              | Meaning                                       |
+| ------------------- | --------------------------------------------- |
+| True Positive (TP)  | A relevant event was correctly detected       |
+| True Negative (TN)  | A benign event was correctly ignored          |
 | False Positive (FP) | Benign traffic incorrectly generated an alert |
-| False Negative (FN) | A relevant event was not detected |
+| False Negative (FN) | A relevant event was not detected             |
 
 From these values, we calculate additional metrics.
 
@@ -1226,15 +1229,15 @@ The F1 score provides a single measure balancing the two.
 
 Record the results in the following table.
 
-| Metric | Baseline rule | Tuned rule |
-|---|---|---|
-| TP | | |
-| TN | | |
-| FP | | |
-| FN | | |
-| Precision | | |
-| Recall | | |
-| F1 score | | |
+| Metric    | Baseline rule | Tuned rule |
+| --------- | ------------- | ---------- |
+| TP        |               |            |
+| TN        |               |            |
+| FP        |               |            |
+| FN        |               |            |
+| Precision |               |            |
+| Recall    |               |            |
+| F1 score  |               |            |
 
 **Discussion questions:**
 
@@ -1348,14 +1351,14 @@ This allows us to test different trust decisions without modifying the macOS Key
 
 ### 4. Activity schedule
 
-| Time | Activity |
-|---|---|
-| 65–73 min | Explain TLS, CA, trust anchors, and hostnames |
-| 73–85 min | Inspect the server certificate |
-| 85–93 min | Test using the default trust store |
-| 93–103 min | Test using the classroom CA |
+| Time        | Activity                                       |
+| ----------- | ---------------------------------------------- |
+| 65–73 min   | Explain TLS, CA, trust anchors, and hostnames  |
+| 73–85 min   | Inspect the server certificate                 |
+| 85–93 min   | Test using the default trust store             |
+| 93–103 min  | Test using the classroom CA                    |
 | 103–112 min | Test using an IP address instead of a hostname |
-| 112–115 min | Compare the three results |
+| 112–115 min | Compare the three results                      |
 
 ### 5. Step 1 — Create the certificates
 
@@ -1422,10 +1425,10 @@ openssl req -new -x509 \
 
 This creates:
 
-| File | Purpose |
-|---|---|
+| File     | Purpose                                   |
+| -------- | ----------------------------------------- |
 | `ca.key` | Private key belonging to the classroom CA |
-| `ca.crt` | Classroom CA certificate |
+| `ca.crt` | Classroom CA certificate                  |
 
 The certificate is valid for seven days.
 
@@ -1669,11 +1672,11 @@ This illustrates a fundamental principle of TLS:
 
 Complete the following table.
 
-| Test | Requested host | Trust source | Expected result |
-|---|---|---|---|
-| 1 | `localhost` | Default CA store | FAILURE |
-| 2 | `localhost` | Classroom CA | SUCCESS |
-| 3 | `127.0.0.1` | Classroom CA | FAILURE |
+| Test | Requested host | Trust source     | Expected result |
+| ---- | -------------- | ---------------- | --------------- |
+| 1    | `localhost`    | Default CA store | FAILURE         |
+| 2    | `localhost`    | Classroom CA     | SUCCESS         |
+| 3    | `127.0.0.1`    | Classroom CA     | FAILURE         |
 
 #### Explanation
 
@@ -1739,12 +1742,12 @@ Network detection and encrypted communication therefore need to be designed toge
 
 The two lessons demonstrate four complementary cybersecurity mechanisms.
 
-| Mechanism | Main purpose | What it does not guarantee |
-|---|---|---|
-| Firewall | Restricts network communications | That allowed traffic is harmless |
-| Digital signature | Verifies signed content and its relationship to a trusted key | That the signed software is secure |
-| IDS | Identifies traffic matching suspicious patterns | That every attack will be detected |
-| TLS/PKI | Protects communication and validates server identity | That the server's application is trustworthy |
+| Mechanism         | Main purpose                                                  | What it does not guarantee                   |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------- |
+| Firewall          | Restricts network communications                              | That allowed traffic is harmless             |
+| Digital signature | Verifies signed content and its relationship to a trusted key | That the signed software is secure           |
+| IDS               | Identifies traffic matching suspicious patterns               | That every attack will be detected           |
+| TLS/PKI           | Protects communication and validates server identity          | That the server's application is trustworthy |
 
 ## Final questions for students
 
