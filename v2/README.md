@@ -1201,28 +1201,21 @@ From these values, we calculate additional metrics.
 
 **Precision** measures how many positive detections were correct.
 
-\[
-\text{Precision}=\frac{TP}{TP+FP}
-\]
+$$\text{Precision}=\frac{TP}{TP+FP}$$
 
 **Recall** measures how many relevant events were successfully detected.
 
-\[
-\text{Recall}=\frac{TP}{TP+FN}
-\]
+$$\text{Recall}=\frac{TP}{TP+FN}$$
 
 **F1 score** combines precision and recall.
 
-\[
-F_1=2\cdot
+$$F_1=2\cdot
 \frac{\text{Precision}\cdot\text{Recall}}
 {\text{Precision}+\text{Recall}}
-\]
+$$
 
 Higher precision means fewer incorrect alerts among the reported positives.
-
 Higher recall means fewer relevant events are missed.
-
 The F1 score provides a single measure balancing the two.
 
 ### 14. Student comparison activity
@@ -1253,13 +1246,9 @@ Record the results in the following table.
 There are several points students should understand.
 
 **Data leakage:** A detection rule should not be repeatedly tuned using the final test dataset. Doing so makes the evaluation less reliable.
-
 **Class imbalance:** In real traffic, benign events may be much more common than malicious events. A system can appear accurate simply because it classifies most traffic as benign.
-
 **Synthetic traffic:** The laboratory marker is intentionally simple. Successfully detecting it does not demonstrate that the IDS can detect real cyberattacks.
-
 **Encrypted traffic:** When HTTP is protected by HTTPS, a passive network sensor normally cannot inspect the HTTP request URI without access to decrypted traffic.
-
 **Sensor placement:** The location of the sensor determines which network communications it can observe.
 
 ### 16. Alternative activity without Suricata
@@ -1278,13 +1267,9 @@ This alternative preserves the central lesson: detection accuracy depends on the
 ### 17. Key takeaway
 
 An IDS does not simply identify traffic as good or bad.
-
 It applies detection logic that can produce correct alerts, false alarms, or missed detections.
-
 Rule tuning must balance precision and recall, and the final evaluation should use independent data.
-
 But what happens when traffic is encrypted?
-
 This leads to our next activity.
 
 ---
@@ -1336,11 +1321,8 @@ DNS:localhost
 ```
 
 This value appears in the certificate's Subject Alternative Name extension.
-
 The certificate is issued by a small classroom Certificate Authority.
-
 The classroom CA will **not** be installed in the operating system's trust store.
-
 Instead, we will explicitly provide the CA certificate to curl using:
 
 ```bash
